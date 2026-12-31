@@ -29,8 +29,9 @@ public class FileMetadataSource extends AbstractMetadataSource {
    */
   public boolean tryReloadIfInvalid() {
     if (!isValid()) {
-      VirtualFile vf = VirtualFileManager.getInstance().refreshAndFindFileByUrl(this.source.getUrl());
-      if (vf != null) {
+      // Reference resolution may hold a read lock, so don't refresh the VFS synchronously here.
+      VirtualFile vf = VirtualFileManager.getInstance().findFileByUrl(this.source.getUrl());
+      if (vf != null && vf.isValid()) {
         this.source = vf;
         return true;
       }
